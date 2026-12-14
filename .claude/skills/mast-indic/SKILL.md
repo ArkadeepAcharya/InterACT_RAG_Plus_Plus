@@ -31,7 +31,6 @@ and the rules that aren't obvious from the code. Code layout:
 | Change agent behaviour or guards | `mast_indic/agents/interact/` (`agent.py` loop, `roles.py`, `guards.py`, `gambit.py`, `voting.py`) | README "Alternative agent: Interact-RAG-style interaction" |
 | Add or change a search tool | `mast_indic/search/tools.py` (schema + `dispatch`), `search/engine.py` (implementation), and `ui/corpora.py` `TOOL_STAGES` (which ingest stage it needs) | README "Alternative agent: Interact-RAG-style interaction" |
 | Use or extend the UI | `uv run streamlit run mast_indic/ui/app.py` | README "Control panel (UI)" |
-| Run on CCC | `scripts/ccc_run.sh <module> [args]` inside a GPU `bsub`, submitted from `tmux` | README "On CCC" and the CCC section below |
 
 Don't confuse the two kinds of `SKILL.md`: the files under
 `mast_indic/agents/skills/` are the **agents'** system prompts, loaded at
@@ -92,36 +91,6 @@ runtime by `load_skill()`. This file is for **you**.
    context overflow and the duplicate per-thread graph loads only showed up
    there.
 4. Accuracy on 3–5 queries is noise. Treat it as a smoke signal, not a result.
-
-## CCC (GPU cluster)
-
-Paths and job commands are in README "On CCC". Beyond those:
-
-- **Data and code** live under `/proj/arka/MAST-Indic`; caches are in
-  `/proj/arka/cache`. The home directory has little space.
-- **Submit jobs from `tmux`.** An interactive `bsub -Is` dies with the SSH
-  session that started it, even under `nohup`. Run long downloads in `tmux` on
-  the login node.
-- **Keep Hugging Face offline.** Jobs set `HF_HUB_OFFLINE=1` (`ccc_run.sh`),
-  because anonymous Hub checks get rate-limited (429) with multi-minute
-  backoffs. Cache models before you need them.
-- **The GPU is `exclusive_process`.** Only one process can use it: vLLM
-  (`LOCAL_LLM=1` in `ccc_smoke.sh`) or the in-process embedder, not both. With
-  a local vLLM, the embedder has to run on CPU, which is too slow for the full
-  store. For the full store, use the remote chat endpoint and keep the GPU for
-  the embedder.
-- **Memory and load time.** The full Indic-MAST store needs about 50 GB of
-  RAM. The LinearRAG graph takes about 4 minutes to load.
-- **No GitHub access on CCC.** Update it with `rsync` from a local clone,
-  including `.git`, and exclude data and outputs: `.venv`, `.env`,
-  `index_store`, `hf_indexes`, `runs`, `logs`, `data/ui`, `test_queries`,
-  `indexes.env`.
-  - Check `git status` on CCC first. Prompts edited in the UI there are only
-    on disk, and an rsync from a clean local clone overwrites them.
-- **Serving the UI.** Run Streamlit in a GPU job on `0.0.0.0`, then tunnel
-  from your machine with
-  `ssh -N -L <port>:<compute-node>:<port> <user>@<login-node>`. It has no
-  authentication, so stop the job when you're done.
 
 ## Don't
 
