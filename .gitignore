@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+index_store/
+runs/
+.venv/
+runs_qwen_4B/
+*.egg-info/
+data/dummy/index_store/
+data/dummy/runs/
+data/dummy/evals/
+data/ui/
+indexes.env
+hf_indexes/
+test_queries/
+logs/
